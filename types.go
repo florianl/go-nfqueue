@@ -62,6 +62,13 @@ type Config struct {
 	// Optional flags for this Nfqueue socket.
 	Flags uint32
 
+	// PreallocateBufferSize reads into one reused buffer of this many bytes
+	// instead of sizing every message first, which is faster for small
+	// messages. If set to 0 (default), the buffer will be allocated for every
+	// message. Use with MessageBufferSize() to calculate the correct size for
+	// your configuration.
+	PreallocateBufferSize int
+
 	// AfFamily for this Nfqueue socket.
 	AfFamily uint8
 
