@@ -36,8 +36,8 @@ func TestMessageBufferSize(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := messageBufferSize(&tc.config); got != tc.want {
-				t.Errorf("messageBufferSize() = %d, want %d", got, tc.want)
+			if got := MessageBufferSize(tc.config.Copymode, tc.config.MaxPacketLen); got != tc.want {
+				t.Errorf("MessageBufferSize() = %d, want %d", got, tc.want)
 			}
 		})
 	}

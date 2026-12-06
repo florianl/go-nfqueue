@@ -37,11 +37,13 @@ func runReceiveBench(b *testing.B, packetSize int, preallocate bool) {
 	inNetNS(b, func() (err error) {
 		const port = 9999
 		cfg := nfqueue.Config{
-			NfQueue:           200,
-			Copymode:          nfqueue.NfQnlCopyPacket,
-			MaxQueueLen:       4096,
-			MaxPacketLen:      0xFFFF, // copy the whole packet
-			PreallocateBuffer: preallocate,
+			NfQueue:      200,
+			Copymode:     nfqueue.NfQnlCopyPacket,
+			MaxQueueLen:  4096,
+			MaxPacketLen: 0xFFFF, // copy the whole packet
+		}
+		if preallocate {
+			cfg.PreallocateBufferSize = nfqueue.MessageBufferSize(cfg.Copymode, cfg.MaxPacketLen)
 		}
 
 		_, cleanup, err := setupDummy("dummy0", dummyPrefix)

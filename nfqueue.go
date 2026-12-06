@@ -269,9 +269,10 @@ func mnlSocketBufferSize(pageSize int) int {
 	return min(pageSize, 8192)
 }
 
-// messageBufferSize returns a receive buffer size that fits any message the
-// kernel sends for config, so netlink can skip peeking before each read.
-func messageBufferSize(config *Config) int {
+// MessageBufferSize returns a receive buffer size that fits any message the
+// kernel sends for the given copy mode and maximum packet length. Use it for
+// Config.PreallocateBufferSize.
+func MessageBufferSize(copymode uint8, maxPacketLen uint32) int {
 	// https://github.com/torvalds/linux/blob/v7.3/net/netfilter/nfnetlink_queue.c#L69
 	const maxCopyRange = 0xffff - unix.NLA_HDRLEN
 	// Headroom for the attributes around the payload, which vary per packet
@@ -280,13 +281,13 @@ func messageBufferSize(config *Config) int {
 	// https://git.netfilter.org/libnetfilter_queue/tree/examples/nf-queue.c?id=87405a48a72460392935efb67705f3d3733306de#n147
 	nlMsgOverhead := mnlSocketBufferSize(os.Getpagesize()) / 2
 
-	if config.Copymode != NfQnlCopyPacket {
+	if copymode != NfQnlCopyPacket {
 		return nlMsgOverhead
 	}
 
-	// The kernel copies up to maxCopyRange when MaxPacketLen is 0 or larger.
-	if config.MaxPacketLen > 0 && config.MaxPacketLen < maxCopyRange {
-		return nlMsgOverhead + int(config.MaxPacketLen)
+	// The kernel copies up to maxCopyRange when maxPacketLen is 0 or larger.
+	if maxPacketLen > 0 && maxPacketLen < maxCopyRange {
+		return nlMsgOverhead + int(maxPacketLen)
 	}
 
 	return nlMsgOverhead + maxCopyRange
@@ -301,8 +302,8 @@ func Open(config *Config) (*Nfqueue, error) {
 	}
 
 	ncfg := &netlink.Config{NetNS: config.NetNS}
-	if config.PreallocateBuffer {
-		ncfg.MessageBufferSize = messageBufferSize(config)
+	if config.PreallocateBufferSize > 0 {
+		ncfg.MessageBufferSize = config.PreallocateBufferSize
 	}
 	con, err := netlink.Dial(unix.NETLINK_NETFILTER, ncfg)
 	if err != nil {
