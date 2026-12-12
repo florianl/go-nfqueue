@@ -62,6 +62,13 @@ type Config struct {
 	// Optional flags for this Nfqueue socket.
 	Flags uint32
 
+	// PreallocateBufferSize reads into one reused buffer of this many bytes
+	// instead of sizing every message first, which is faster for small
+	// messages. If set to 0 (default), the buffer will be allocated for every
+	// message. Use with MessageBufferSize() to calculate the correct size for
+	// your configuration.
+	PreallocateBufferSize int
+
 	// AfFamily for this Nfqueue socket.
 	AfFamily uint8
 
@@ -78,11 +85,12 @@ type Config struct {
 
 // Various errors
 var (
-	ErrRecvMsg        = errors.New("received error message")
-	ErrUnexpMsg       = errors.New("received unexpected message from kernel")
-	ErrInvFlag        = errors.New("invalid Flag")
-	ErrNotLinux       = errors.New("not implemented for OS other than linux")
-	ErrInvalidVerdict = errors.New("invalid verdict")
+	ErrRecvMsg                      = errors.New("received error message")
+	ErrUnexpMsg                     = errors.New("received unexpected message from kernel")
+	ErrInvFlag                      = errors.New("invalid Flag")
+	ErrNotLinux                     = errors.New("not implemented for OS other than linux")
+	ErrInvalidVerdict               = errors.New("invalid verdict")
+	ErrInvalidPreallocateBufferSize = errors.New("preallocated buffer is too small")
 )
 
 // nfLogSubSysQueue the netlink subsystem we will query
